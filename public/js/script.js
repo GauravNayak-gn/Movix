@@ -51,6 +51,25 @@ document.addEventListener('DOMContentLoaded', () => {
         sortSelect.addEventListener('change', () => filterForm.submit());
     }
 
+    const carouselButtons = document.querySelectorAll('.carousel-nav-btn');
+
+carouselButtons.forEach(button => {
+    button.addEventListener('click', () => {
+        const targetSelector = button.dataset.target;
+        const direction = parseInt(button.dataset.direction, 10);
+        const carousel = document.querySelector(targetSelector);
+
+        if (carousel) {
+            // Scroll by 80% of the visible width for a smooth page-like scroll
+            const scrollAmount = carousel.clientWidth * 0.8;
+            carousel.scrollBy({
+                left: scrollAmount * direction,
+                behavior: 'smooth'
+            });
+        }
+    });
+});
+
 
     // --- Logic for Infinite Scroll ---
     const trigger = document.getElementById('load-more-trigger');

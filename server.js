@@ -86,20 +86,23 @@ const getUserLists = async () => {
 
 // Home Page
 app.get('/', async (req, res) => {
+    // We now fetch a full page for each category to populate the carousels
     const [trending, popular, userLists] = await Promise.all([
-        fetchFromTMDB('/trending/all/week'),
-        fetchFromTMDB('/movie/popular'),
+        fetchFromTMDB('/trending/all/week', { page: 1 }), // Get a full page of 20
+        fetchFromTMDB('/movie/popular', { page: 1 }),     // Get a full page of 20
         getUserLists()
     ]);
+
     res.render('index', {
         title: 'Movix',
         trending: trending ? trending.results : [],
         popular: popular ? popular.results : [],
-        heroMovie: trending?.results?.[0] || null,
+        heroMovie: trending?.results?.[0] || null, // Use optional chaining for safety
         TMDB_IMAGE_URL,
         TMDB_BACKDROP_URL,
         likedIds: userLists.liked,
         watchLaterIds: userLists.watchLater,
+        genreMap: req.app.locals.genreMap,
     });
 });
 

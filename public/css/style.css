@@ -144,3 +144,62 @@ body {
 .ts-dropdown {
     z-index: 1050; /* A high value to ensure it's above everything else */
 }
+
+.scrolling-wrapper {
+    overflow-x: auto;
+    /* This hides the scrollbar for a cleaner look */
+    scrollbar-width: none; /* For Firefox */
+    -ms-overflow-style: none;  /* For IE and Edge */
+}
+.scrolling-wrapper::-webkit-scrollbar {
+    display: none; /* For Chrome, Safari, and Opera */
+}
+
+.scroll-content {
+    padding-bottom: 1rem; /* Add some space at the bottom */
+}
+
+.carousel-item-wrapper {
+    /* Define the width of each card in the carousel */
+    flex: 0 0 45%; /* On extra small screens, show just over 2 cards */
+}
+
+/* On larger screens, show 5 cards */
+@media (min-width: 768px) {
+    .carousel-item-wrapper {
+        flex: 0 0 20%;
+    }
+}
+
+/* --- Carousel Navigation Buttons --- */
+.carousel-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 1.5rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.carousel-nav-btn:hover {
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+.prev-btn {
+    left: -20px;
+}
+
+.next-btn {
+    right: -20px;
+}

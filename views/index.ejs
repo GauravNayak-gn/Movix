@@ -1,6 +1,6 @@
 <%- include('partials/header') %>
 
-<%# The Hero Section: Displays the most trending item as a large banner %>
+<%# The Hero Section remains the same %>
 <% if (heroMovie) { %>
 <div class="hero-section position-relative text-white" style="background-image: linear-gradient(to right, rgba(4, 21, 45, 0.8) 0%, rgba(4, 21, 45, 0) 100%), url('<%= TMDB_BACKDROP_URL + heroMovie.backdrop_path %>');">
     <div class="hero-content container py-5">
@@ -13,35 +13,47 @@
 
 <div class="container mt-5">
 
-    <%# --- Trending Section (with Infinite Scroll) --- %>
+    <%# --- Trending Section Carousel --- %>
     <section class="mb-5">
-        <h2 class="mb-4">Trending This Week</h2>
-        
-        <%# The container where new items will be appended %>
-        <div id="movie-grid-container" class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
-            <% if (trending && trending.length > 0) { %>
-                <% trending.forEach(item => { %>
-                    <%# We now explicitly pass `genreMap` for robustness %>
-                    <%- include('partials/movie_card', { item: item, mediaType: item.media_type, TMDB_IMAGE_URL, likedIds, watchLaterIds, genreMap: genreMap }) %>
-                <% }) %>
-            <% } %>
+        <h2 class="mb-3">Trending This Week</h2>
+        <div class="carousel-container position-relative">
+            <!-- The horizontally scrollable wrapper -->
+            <div id="trending-scroll" class="scrolling-wrapper">
+                <div class="scroll-content d-flex gap-3">
+                    <% if (trending && trending.length > 0) { %>
+                        <% trending.forEach(item => { %>
+                            <div class="carousel-item-wrapper">
+                                <%- include('partials/movie_card', { item: item, mediaType: item.media_type, TMDB_IMAGE_URL, likedIds, watchLaterIds, genreMap: genreMap }) %>
+                            </div>
+                        <% }) %>
+                    <% } %>
+                </div>
+            </div>
+            <!-- Navigation Buttons -->
+            <button class="carousel-nav-btn prev-btn" data-target="#trending-scroll" data-direction="-1">‹</button>
+            <button class="carousel-nav-btn next-btn" data-target="#trending-scroll" data-direction="1">›</button>
         </div>
-        
-        <%# The trigger element that the JavaScript will watch for infinite scroll %>
-        <div id="load-more-trigger" data-endpoint="trending/all/week"></div>
     </section>
 
-
-    <%# --- Popular Section (Static) --- %>
+    <%# --- Popular Section Carousel --- %>
     <section>
-        <h2 class="mb-4">What's Popular</h2>
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
-            <% if (popular && popular.length > 0) { %>
-                <% popular.forEach(item => { %>
-                    <%# We also explicitly pass `genreMap` here %>
-                    <%- include('partials/movie_card', { item: item, mediaType: 'movie', TMDB_IMAGE_URL, likedIds, watchLaterIds, genreMap: genreMap }) %>
-                <% }) %>
-            <% } %>
+        <h2 class="mb-3">What's Popular</h2>
+        <div class="carousel-container position-relative">
+            <!-- The horizontally scrollable wrapper -->
+            <div id="popular-scroll" class="scrolling-wrapper">
+                <div class="scroll-content d-flex gap-3">
+                    <% if (popular && popular.length > 0) { %>
+                        <% popular.forEach(item => { %>
+                            <div class="carousel-item-wrapper">
+                                <%- include('partials/movie_card', { item: item, mediaType: 'movie', TMDB_IMAGE_URL, likedIds, watchLaterIds, genreMap: genreMap }) %>
+                            </div>
+                        <% }) %>
+                    <% } %>
+                </div>
+            </div>
+            <!-- Navigation Buttons -->
+            <button class="carousel-nav-btn prev-btn" data-target="#popular-scroll" data-direction="-1">‹</button>
+            <button class="carousel-nav-btn next-btn" data-target="#popular-scroll" data-direction="1">›</button>
         </div>
     </section>
 
