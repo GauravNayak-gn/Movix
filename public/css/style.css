@@ -232,3 +232,31 @@ body {
     padding: 0.5rem 1.5rem;
     font-size: 1.1rem;
 }
+
+.review-form .form-control,
+.review-list .card {
+    background-color: #1a2634; /* A dark blue to stand out slightly */
+}
+
+/* --- Star Rating System --- */
+.star-rating {
+    display: flex;
+    flex-direction: row-reverse; /* This makes the hover effect work correctly */
+    justify-content: flex-end;
+}
+.star-rating input[type="radio"] {
+    display: none; /* Hide the actual radio buttons */
+}
+.star-rating label {
+    font-size: 2rem;
+    color: #444; /* Dim color for unselected stars */
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+/* This is the magic: The ~ selector styles all following siblings */
+.star-rating input[type="radio"]:checked ~ label,
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+    color: #ffc107; /* Bright yellow for selected/hovered stars */
+}

@@ -187,18 +187,23 @@ app.get('/search', async (req, res) => {
 // Details Page - THIS ROUTE WAS MISSING
 app.get('/details/:mediaType/:id', async (req, res) => {
     const { mediaType, id } = req.params;
-    const [details, userLists] = await Promise.all([
+    
+    // Fetch movie details, user lists, AND reviews concurrently
+    const [details, userLists, reviewsResult] = await Promise.all([
         fetchFromTMDB(`/${mediaType}/${id}`, { append_to_response: 'videos,credits' }),
-        getUserLists()
+        getUserLists(),
+        pool.query('SELECT * FROM reviews WHERE movie_id = $1 AND media_type = $2 ORDER BY created_at DESC', [id, mediaType])
     ]);
     
     if (!details) return res.status(404).send('Movie or TV Show not found.');
 
     const uniqueKey = `${mediaType}-${id}`;
+
     res.render('details', {
         title: details.title || details.name,
         details,
         mediaType,
+        reviews: reviewsResult.rows, // Pass the fetched reviews to the template
         TMDB_IMAGE_URL,
         TMDB_BACKDROP_URL,
         isLiked: userLists.liked.has(uniqueKey),
@@ -278,6 +283,30 @@ app.get('/api/load-more', async (req, res) => {
     } catch (error) {
         console.error('Error rendering partials:', error);
         res.status(500).json({ success: false, message: 'Error rendering movie cards.' });
+    }
+});
+
+// API Endpoint to ADD a new review
+app.post('/review/add', async (req, res) => {
+    // Get all the data from the submitted form
+    const { movieId, mediaType, authorName, rating, reviewText } = req.body;
+
+    // Basic validation
+    if (!movieId || !mediaType || !authorName || !rating) {
+        // Handle error - maybe redirect back with an error message
+        return res.status(400).send('Missing required review fields.');
+    }
+
+    try {
+        await pool.query(
+            'INSERT INTO reviews (movie_id, media_type, author_name, rating, review_text) VALUES ($1, $2, $3, $4, $5)',
+            [movieId, mediaType, authorName, rating, reviewText]
+        );
+        // Redirect the user back to the details page they were on
+        res.redirect(`/details/${mediaType}/${movieId}`);
+    } catch (error) {
+        console.error('Error adding review:', error);
+        res.status(500).send('Failed to add review.');
     }
 });
 
