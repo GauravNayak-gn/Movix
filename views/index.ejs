@@ -1,5 +1,6 @@
 <%- include('partials/header') %>
 
+<%# The Hero Section: Displays the most trending item as a large banner %>
 <% if (heroMovie) { %>
 <div class="hero-section position-relative text-white" style="background-image: linear-gradient(to right, rgba(4, 21, 45, 0.8) 0%, rgba(4, 21, 45, 0) 100%), url('<%= TMDB_BACKDROP_URL + heroMovie.backdrop_path %>');">
     <div class="hero-content container py-5">
@@ -10,48 +11,40 @@
 </div>
 <% } %>
 
-<!-- <div class="container mt-5">
-    <section class="mb-5">
-        <h2 class="mb-4">Trending This Week</h2>
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
-            <% trending.forEach(item => { %>
-                <%- include('partials/movie_card', { item: item, mediaType: item.media_type, TMDB_IMAGE_URL, likedIds, watchLaterIds }) %>
-            <% }) %>
-        </div>
-    </section>
-
-    <section>
-        <h2 class="mb-4">What's Popular</h2>
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
-            <% popular.forEach(item => { %>
-                <%- include('partials/movie_card', { item: item, mediaType: 'movie', TMDB_IMAGE_URL, likedIds, watchLaterIds }) %>
-            <% }) %>
-        </div>
-    </section>
-</div> -->
-
 <div class="container mt-5">
+
+    <%# --- Trending Section (with Infinite Scroll) --- %>
     <section class="mb-5">
         <h2 class="mb-4">Trending This Week</h2>
-        <!-- 1. Add an ID to this container div -->
+        
+        <%# The container where new items will be appended %>
         <div id="movie-grid-container" class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
-            <% trending.forEach(item => { %>
-                <%- include('partials/movie_card', { item: item, mediaType: item.media_type, TMDB_IMAGE_URL, likedIds, watchLaterIds }) %>
-            <% }) %>
+            <% if (trending && trending.length > 0) { %>
+                <% trending.forEach(item => { %>
+                    <%# We now explicitly pass `genreMap` for robustness %>
+                    <%- include('partials/movie_card', { item: item, mediaType: item.media_type, TMDB_IMAGE_URL, likedIds, watchLaterIds, genreMap: genreMap }) %>
+                <% }) %>
+            <% } %>
         </div>
-        <!-- 2. Add the trigger element -->
+        
+        <%# The trigger element that the JavaScript will watch for infinite scroll %>
         <div id="load-more-trigger" data-endpoint="trending/all/week"></div>
     </section>
 
-    <!-- The "Popular" section will remain static -->
+
+    <%# --- Popular Section (Static) --- %>
     <section>
         <h2 class="mb-4">What's Popular</h2>
         <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
-            <% popular.forEach(item => { %>
-                <%- include('partials/movie_card', { item: item, mediaType: 'movie', TMDB_IMAGE_URL, likedIds, watchLaterIds }) %>
-            <% }) %>
+            <% if (popular && popular.length > 0) { %>
+                <% popular.forEach(item => { %>
+                    <%# We also explicitly pass `genreMap` here %>
+                    <%- include('partials/movie_card', { item: item, mediaType: 'movie', TMDB_IMAGE_URL, likedIds, watchLaterIds, genreMap: genreMap }) %>
+                <% }) %>
+            <% } %>
         </div>
     </section>
+
 </div>
 
 <%- include('partials/footer') %>
