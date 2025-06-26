@@ -1,0 +1,102 @@
+<%- include('partials/header') %>
+
+<div class="details-page">
+  <div
+    class="backdrop-image"
+    style="
+      background-image: linear-gradient(to top, #111 10%, transparent 90%),
+        url('<%= TMDB_BACKDROP_URL + details.backdrop_path %>');
+    "
+  ></div>
+  <div class="container content-body">
+    <div class="row">
+      <div class="col-md-4 col-lg-3">
+        <img
+          src="<%= TMDB_IMAGE_URL + details.poster_path %>"
+          class="img-fluid rounded"
+          alt="<%= details.title || details.name %>"
+        />
+      </div>
+      <div class="col-md-8 col-lg-9">
+        <h1 class="display-5 fw-bold">
+          <%= details.title || details.name %>
+          <span class="text-muted fw-normal"
+            >(<%= (details.release_date || details.first_air_date).split('-')[0]
+            %>)</span
+          >
+        </h1>
+        <p class="fst-italic text-muted"><%= details.tagline %></p>
+
+        <div class="d-flex align-items-center mb-3">
+          <span class="badge text-bg-warning me-3 p-2">
+            <i class="bi bi-star-fill"></i> <%= details.vote_average.toFixed(1)
+            %>
+          </span>
+          <!-- This layout uses flex and gap for proper spacing -->
+          <div class="list-buttons d-flex gap-2">
+            <button
+              class="btn btn-lg btn-outline-light like-btn <%= isLiked ? 'active' : '' %>"
+              data-movie-id="<%= details.id %>"
+              data-media-type="<%= mediaType %>"
+              data-list-type="liked"
+            >
+              <i class="bi bi-heart-fill"></i> Liked
+            </button>
+            <button
+              class="btn btn-lg btn-outline-light watch-later-btn <%= isWatchLater ? 'active' : '' %>"
+              data-movie-id="<%= details.id %>"
+              data-media-type="<%= mediaType %>"
+              data-list-type="watch_later"
+            >
+              <i class="bi bi-bookmark-fill"></i> Watch Later
+            </button>
+          </div>
+        </div>
+
+        <h4 class="mt-4">Overview</h4>
+        <p><%= details.overview %></p>
+
+        <div class="row mt-4">
+          <div class="col-6 col-md-4">
+            <strong>Status:</strong>
+            <p><%= details.status %></p>
+          </div>
+          <div class="col-6 col-md-4">
+            <strong>Genres:</strong>
+            <p><%= details.genres.map(g => g.name).join(', ') %></p>
+          </div>
+          <% if (details.runtime) { %>
+          <div class="col-6 col-md-4">
+            <strong>Runtime:</strong>
+            <p>
+              <%= Math.floor(details.runtime / 60) %>h <%= details.runtime % 60
+              %>m
+            </p>
+          </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <% if (details.credits && details.credits.cast.length > 0) { %>
+    <div class="mt-5">
+      <h3 class="mb-3">Top Billed Cast</h3>
+      <div class="scrolling-wrapper d-flex gap-3">
+        <% details.credits.cast.slice(0, 10).forEach(person => { %>
+        <div class="cast-card text-center">
+          <img
+            src="<%= person.profile_path ? TMDB_IMAGE_URL + person.profile_path : 'https://via.placeholder.com/150x225.png?text=No+Image' %>"
+            class="rounded"
+            alt="<%= person.name %>"
+          />
+          <p class="fw-bold mt-2 mb-0"><%= person.name %></p>
+          <small class="text-muted"><%= person.character %></small>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

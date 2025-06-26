@@ -1,0 +1,33 @@
+<%- include('partials/header') %>
+
+<% if (heroMovie) { %>
+<div class="hero-section position-relative text-white" style="background-image: linear-gradient(to right, rgba(4, 21, 45, 0.8) 0%, rgba(4, 21, 45, 0) 100%), url('<%= TMDB_BACKDROP_URL + heroMovie.backdrop_path %>');">
+    <div class="hero-content container py-5">
+        <h1 class="display-4 fw-bold"><%= heroMovie.title || heroMovie.name %></h1>
+        <p class="lead col-md-8"><%= heroMovie.overview.substring(0, 200) %>...</p>
+        <a href="/details/<%= heroMovie.media_type %>/<%= heroMovie.id %>" class="btn btn-danger btn-lg">View Details</a>
+    </div>
+</div>
+<% } %>
+
+<div class="container mt-5">
+    <section class="mb-5">
+        <h2 class="mb-4">Trending This Week</h2>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
+            <% trending.forEach(item => { %>
+                <%- include('partials/movie_card', { item: item, mediaType: item.media_type, TMDB_IMAGE_URL, likedIds, watchLaterIds }) %>
+            <% }) %>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="mb-4">What's Popular</h2>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
+            <% popular.forEach(item => { %>
+                <%- include('partials/movie_card', { item: item, mediaType: 'movie', TMDB_IMAGE_URL, likedIds, watchLaterIds }) %>
+            <% }) %>
+        </div>
+    </section>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,16 @@
+<%- include('partials/header') %>
+
+<div class="container content-body">
+    <h2 class="mb-4"><%= title %></h2>
+    <% if (results.length > 0) { %>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
+            <% results.forEach(item => { %>
+                <%- include('partials/movie_card', { item: item, mediaType: item.media_type || mediaType, TMDB_IMAGE_URL, likedIds, watchLaterIds }) %>
+            <% }) %>
+        </div>
+    <% } else { %>
+        <p class="text-center">No results found.</p>
+    <% } %>
+</div>
+
+<%- include('partials/footer') %>
