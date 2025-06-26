@@ -10,6 +10,36 @@ const httpsAgent = new https.Agent({ keepAlive: true });
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.locals.genreMap = {};
+
+const loadGenres = async () => {
+    try {
+        console.log('Fetching genre lists...');
+        const [movieGenres, tvGenres] = await Promise.all([
+            fetchFromTMDB('/genre/movie/list'),
+            fetchFromTMDB('/genre/tv/list')
+        ]);
+
+        const genreMap = {};
+        if (movieGenres && movieGenres.genres) {
+            movieGenres.genres.forEach(genre => {
+                genreMap[genre.id] = genre.name;
+            });
+        }
+        if (tvGenres && tvGenres.genres) {
+            tvGenres.genres.forEach(genre => {
+                genreMap[genre.id] = genre.name;
+            });
+        }
+        
+        app.locals.genreMap = genreMap;
+        console.log('Genre map loaded successfully.');
+        
+    } catch (error) {
+        console.error('Failed to load genres:', error);
+    }
+};
+
 // TMDB API Configuration
 const TMDB_API_KEY = process.env.TMDB_API_KEY;
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
@@ -231,13 +261,12 @@ app.post('/list/toggle', async (req, res) => {
 
 // API ENDPOINT FOR INFINITE SCROLL
 app.get('/api/load-more', async (req, res) => {
-    const { endpoint, page = 1, mediaType, query } = req.query;
+    const { endpoint, page = 1, query } = req.query;
 
     if (!endpoint) {
         return res.status(400).json({ success: false, message: 'Endpoint is required.' });
     }
 
-    // Fetch the new page of results from TMDB
     let data;
     if (endpoint === 'search') {
         data = await fetchFromTMDB('/search/multi', { query, page });
@@ -249,27 +278,24 @@ app.get('/api/load-more', async (req, res) => {
         return res.json({ success: true, html: '', hasMore: false });
     }
 
-    // Filter out people from search results
     const results = endpoint === 'search'
         ? data.results.filter(item => item.media_type === 'movie' || item.media_type === 'tv')
         : data.results;
 
-    // Get user list data to render buttons correctly
     const userLists = await getUserLists();
 
-    // We need to render the movie_card partial for each new item and send it as HTML
-    // EJS's app.render is the way to do this without sending the response early
     const renderPromises = results.map(item => {
         return new Promise((resolve, reject) => {
-            // Determine the media type for the card
             const itemMediaType = item.media_type || (endpoint.includes('movie') ? 'movie' : 'tv');
             
+            // THE CRITICAL FIX IS HERE:
             req.app.render('partials/movie_card', {
                 item: item,
                 mediaType: itemMediaType,
                 TMDB_IMAGE_URL,
                 likedIds: userLists.liked,
                 watchLaterIds: userLists.watchLater,
+                genreMap: req.app.locals.genreMap, // Pass the genre map from app.locals
             }, (err, html) => {
                 if (err) return reject(err);
                 resolve(html);
@@ -294,5 +320,6 @@ app.get('/api/load-more', async (req, res) => {
 // Start Server
 app.listen(PORT, async () => {
     await setupDatabase();
+    await loadGenres();
     console.log(`Server is running on http://localhost:${PORT}`);
 });
