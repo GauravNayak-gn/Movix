@@ -88,12 +88,22 @@ app.get('/explore/:mediaType', async (req, res) => {
     if (filter === 'liked' || filter === 'watch_later') {
         pageTitle = filter === 'liked' ? 'My Liked List' : 'My Watch Later List';
         const listType = filter === 'liked' ? 'liked' : 'watch_later';
-        const { rows } = await pool.query('SELECT movie_id, media_type FROM user_lists WHERE list_type = $1', [listType]);
+        const { rows } = await pool.query('SELECT movie_id, media_type FROM user_lists WHERE list_type = $1 ORDER BY created_at DESC', [listType]);
         
-        // Fetch details for each item in the list
+        // Fetch details for each item, but now we MUST preserve the original media_type
         const detailedItems = await Promise.all(
-            rows.map(item => fetchFromTMDB(`/${item.media_type}/${item.movie_id}`))
+            rows.map(async (dbItem) => {
+                const details = await fetchFromTMDB(`/${dbItem.media_type}/${dbItem.movie_id}`);
+                if (details) {
+                    // --- THE KEY FIX IS HERE ---
+                    // The 'details' object from TMDB doesn't have media_type.
+                    // We must add it back from our database result (dbItem).
+                    details.media_type = dbItem.media_type;
+                }
+                return details;
+            })
         );
+        // Filter out any items that might have failed to fetch (e.g., deleted from TMDB)
         results = detailedItems.filter(item => item !== null);
 
     } else {
@@ -108,7 +118,7 @@ app.get('/explore/:mediaType', async (req, res) => {
         TMDB_IMAGE_URL,
         likedIds: userLists.liked,
         watchLaterIds: userLists.watchLater,
-        filter: filter
+        filter: filter, // Pass the filter to the template
     });
 });
 
@@ -162,32 +172,52 @@ app.get('/details/:mediaType/:id', async (req, res) => {
 // API Endpoint to toggle list items
 app.post('/list/toggle', async (req, res) => {
     const { movieId, mediaType, listType } = req.body;
+    
+    // --- Step 1: Log incoming data for debugging ---
+    console.log(`[Toggle Action] Received: movieId=${movieId}, mediaType=${mediaType}, listType=${listType}`);
+
     if (!movieId || !mediaType || !listType) {
+        console.error('[Toggle Error] Missing parameters.');
         return res.status(400).json({ success: false, message: 'Missing parameters.' });
     }
 
+    // --- Step 2: Ensure movieId is an integer ---
+    // This is crucial for matching the 'INT' type in PostgreSQL.
+    const parsedMovieId = parseInt(movieId, 10);
+    if (isNaN(parsedMovieId)) {
+        console.error('[Toggle Error] Invalid movieId.');
+        return res.status(400).json({ success: false, message: 'Invalid movie ID.' });
+    }
+
     try {
-        // Check if the item already exists in the list
+        // --- Step 3: Check if the item already exists in the list ---
         const existing = await pool.query(
             'SELECT id FROM user_lists WHERE movie_id = $1 AND media_type = $2 AND list_type = $3',
-            [movieId, mediaType, listType]
+            [parsedMovieId, mediaType, listType]
         );
 
         if (existing.rows.length > 0) {
-            // Remove it
-            await pool.query('DELETE FROM user_lists WHERE id = $1', [existing.rows[0].id]);
+            // --- Step 4: If it exists, REMOVE it ---
+            const itemId = existing.rows[0].id;
+            console.log(`[Toggle Action] Item found with ID ${itemId}. Removing...`);
+            await pool.query('DELETE FROM user_lists WHERE id = $1', [itemId]);
+            console.log(`[Toggle Action] Successfully removed.`);
             res.json({ success: true, action: 'removed' });
+
         } else {
-            // Add it
+            // --- Step 5: If it does not exist, ADD it ---
+            console.log(`[Toggle Action] Item not found. Adding...`);
             await pool.query(
                 'INSERT INTO user_lists (movie_id, media_type, list_type) VALUES ($1, $2, $3)',
-                [movieId, mediaType, listType]
+                [parsedMovieId, mediaType, listType]
             );
+            console.log(`[Toggle Action] Successfully added.`);
             res.json({ success: true, action: 'added' });
         }
     } catch (error) {
-        console.error('Error toggling list item:', error);
-        res.status(500).json({ success: false, message: 'Database error.' });
+        // --- Step 6: Catch any database errors ---
+        console.error('[Toggle Error] Database operation failed:', error);
+        res.status(500).json({ success: false, message: 'Database error.', error: error.message });
     }
 });
 
