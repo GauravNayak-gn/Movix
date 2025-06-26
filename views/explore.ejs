@@ -1,32 +1,39 @@
-<!-- views/explore.ejs -->
 <%- include('partials/header') %>
 
 <div class="container content-body">
     <h2 class="mb-4"><%= title %></h2>
-    <% if (results.length > 0) { %>
-        <!-- 1. Add an ID to this container div -->
+
+    <% if (results && results.length > 0) { %>
         <div id="movie-grid-container" class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
             <% results.forEach(item => { %>
                 <%- include('partials/movie_card', { item: item, mediaType: item.media_type || mediaType, TMDB_IMAGE_URL, likedIds, watchLaterIds }) %>
             <% }) %>
         </div>
-        <!-- 2. Add the trigger, but only if it's not a list view -->
-        <% if (!filter) { %>
+
+        <%# 
+          ROBUST LOGIC: We now check if 'filter' is defined AND if it's a "falsy" value (null, undefined, etc.).
+          This makes the template much safer and prevents crashes.
+        %>
+        <% if (typeof filter === 'undefined' || !filter) { %>
             <% 
-                let endpoint = '';
-                let queryParams = '';
-                if (mediaType === 'search') {
+              // This block will now ONLY run on /explore/movie, /explore/tv, or /search pages.
+              let endpoint = '';
+              if (mediaType === 'search') {
                 endpoint = 'search';
-                // This client-side code will fix the query params
-                } else {
+              } else {
                 endpoint = `discover/${mediaType}`;
-                }
+              }
             %>
-            <div id="load-more-trigger" data-endpoint="<%= endpoint %>" data-query-params="<%= queryParams %>"></div>
+            <div id="load-more-trigger" data-endpoint="<%= endpoint %>"></div>
         <% } %>
 
     <% } else { %>
-        <p class="text-center">No results found.</p>
+        <%# Display a more specific message if the page is a filtered list %>
+        <% if (typeof filter !== 'undefined' && filter) { %>
+            <p class="text-center text-muted fs-5 mt-4">Your list is empty.</p>
+        <% } else { %>
+            <p class="text-center">No results found.</p>
+        <% } %>
     <% } %>
 </div>
 

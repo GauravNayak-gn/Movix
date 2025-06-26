@@ -18,14 +18,14 @@
                     <button 
                         class="btn btn-sm btn-outline-light like-btn <%= likedIds.has(uniqueKey) ? 'active' : '' %>"
                         data-movie-id="<%= item.id %>"
-                        data-media-type="<%= item.media_type %>"
+                         data-media-type="<%= item.media_type || mediaType %>"
                         data-list-type="liked">
                         <i class="bi bi-heart-fill"></i>
                     </button>
                     <button 
                         class="btn btn-sm btn-outline-light watch-later-btn <%= watchLaterIds.has(uniqueKey) ? 'active' : '' %>"
                         data-movie-id="<%= item.id %>"
-                        data-media-type="<%= item.media_type %>"
+                         data-media-type="<%= item.media_type || mediaType %>"
                         data-list-type="watch_later">
                         <i class="bi bi-bookmark-fill"></i>
                     </button>

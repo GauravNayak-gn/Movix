@@ -126,16 +126,21 @@ app.get('/explore/:mediaType', async (req, res) => {
 // Search Route
 app.get('/search', async (req, res) => {
     const { query } = req.query;
-    if (!query) return res.redirect('/');
+    if (!query) {
+        // If the search query is empty, just redirect to the homepage.
+        return res.redirect('/');
+    }
 
     const [data, userLists] = await Promise.all([
         fetchFromTMDB('/search/multi', { query }),
         getUserLists()
     ]);
     
-    // Filter out people from search results
+    // Filter out people from search results, as we can't display them with movie cards.
     const results = data ? data.results.filter(item => item.media_type === 'movie' || item.media_type === 'tv') : [];
     
+    // THE CRITICAL FIX IS HERE: We must provide `filter: null` so the explore.ejs template
+    // has the variable it needs to render the infinite scroll trigger correctly.
     res.render('explore', {
         title: `Search results for "${query}"`,
         mediaType: 'search',
@@ -143,6 +148,7 @@ app.get('/search', async (req, res) => {
         TMDB_IMAGE_URL,
         likedIds: userLists.liked,
         watchLaterIds: userLists.watchLater,
+        filter: null // This ensures the 'filter' variable is always defined.
     });
 });
 
