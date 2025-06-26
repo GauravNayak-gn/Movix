@@ -1,14 +1,37 @@
 <%- include('partials/header') %>
 
 <%# The Hero Section remains the same %>
+<%# We still use heroMovie for the background, but the content is now the welcome/search UI %>
 <% if (heroMovie) { %>
-<div class="hero-section position-relative text-white" style="background-image: linear-gradient(to right, rgba(4, 21, 45, 0.8) 0%, rgba(4, 21, 45, 0) 100%), url('<%= TMDB_BACKDROP_URL + heroMovie.backdrop_path %>');">
-    <div class="hero-content container py-5">
-        <h1 class="display-4 fw-bold"><%= heroMovie.title || heroMovie.name %></h1>
-        <p class="lead col-md-8"><%= heroMovie.overview.substring(0, 200) %>...</p>
-        <a href="/details/<%= heroMovie.media_type %>/<%= heroMovie.id %>" class="btn btn-danger btn-lg">View Details</a>
+<div 
+    class="hero-section d-flex justify-content-center align-items-center" 
+    style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('<%= TMDB_BACKDROP_URL + heroMovie.backdrop_path %>');">
+    
+    <div class="hero-search-content text-white text-center">
+        <h1 class="display-2 fw-bold">Welcome.</h1>
+        <p class="fs-5 mb-4">Millions of movies, TV shows and people to discover. Explore now.</p>
+        
+        <form action="/search" method="GET" class="search-form-hero">
+            <div class="input-group input-group-lg">
+                <input 
+                    type="search" 
+                    name="query" 
+                    class="form-control" 
+                    placeholder="Search for a movie or TV show...." 
+                    aria-label="Search"
+                    required>
+                <button class="btn btn-danger" type="submit" id="button-addon2">Search</button>
+            </div>
+        </form>
     </div>
+
 </div>
+<% } else { %>
+    <%# Fallback for when the hero movie isn't available %>
+    <div class="container text-center py-5">
+        <h1>Welcome to Movix</h1>
+        <p>Your ultimate movie and TV show guide.</p>
+    </div>
 <% } %>
 
 <div class="container mt-5">
