@@ -1,7 +1,38 @@
 <%- include('partials/header') %>
 
 <div class="container content-body">
-    <h2 class="mb-4"><%= title %></h2>
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2 class="mb-0"><%= title %></h2>
+        
+        <%# Only show the filter form if we are on a standard explore page %>
+        <% if (!filter) { %>
+            <form id="filter-form" class="d-flex gap-3" method="GET">
+                
+                <div style="min-width: 250px;">
+                    <select id="genre-select" name="with_genres" multiple placeholder="Select genres...">
+                        <% availableGenres.forEach(genre => { %>
+                            <option value="<%= genre.id %>" <%= currentGenres.includes(String(genre.id)) ? 'selected' : '' %>>
+                                <%= genre.name %>
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div>
+                    <select id="sort-by-select" name="sort_by" class="form-select bg-body-tertiary">
+                        <option value="popularity.desc" <%= currentSortBy === 'popularity.desc' ? 'selected' : '' %>>Popularity Descending</option>
+                        <option value="popularity.asc" <%= currentSortBy === 'popularity.asc' ? 'selected' : '' %>>Popularity Ascending</option>
+                        <option value="vote_average.desc" <%= currentSortBy === 'vote_average.desc' ? 'selected' : '' %>>Rating Descending</option>
+                        <option value="vote_average.asc" <%= currentSortBy === 'vote_average.asc' ? 'selected' : '' %>>Rating Ascending</option>
+                        <option value="primary_release_date.desc" <%= currentSortBy === 'primary_release_date.desc' ? 'selected' : '' %>>Release Date Descending</option>
+                        <option value="primary_release_date.asc" <%= currentSortBy === 'primary_release_date.asc' ? 'selected' : '' %>>Release Date Ascending</option>
+                    </select>
+                </div>
+
+            </form>
+        <% } %>
+    </div>
+
 
     <% if (results && results.length > 0) { %>
         <div id="movie-grid-container" class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
@@ -9,31 +40,18 @@
                 <%- include('partials/movie_card', { item: item, mediaType: item.media_type || mediaType, TMDB_IMAGE_URL, likedIds, watchLaterIds }) %>
             <% }) %>
         </div>
-
-        <%# 
-          ROBUST LOGIC: We now check if 'filter' is defined AND if it's a "falsy" value (null, undefined, etc.).
-          This makes the template much safer and prevents crashes.
-        %>
+        
+        <%# Update the infinite scroll trigger to include filter params %>
         <% if (typeof filter === 'undefined' || !filter) { %>
             <% 
-              // This block will now ONLY run on /explore/movie, /explore/tv, or /search pages.
-              let endpoint = '';
-              if (mediaType === 'search') {
-                endpoint = 'search';
-              } else {
-                endpoint = `discover/${mediaType}`;
-              }
+              let endpoint = `discover/${mediaType}`;
+              let queryParams = `&sort_by=${currentSortBy}&with_genres=${currentGenres.join(',')}`;
             %>
-            <div id="load-more-trigger" data-endpoint="<%= endpoint %>"></div>
+            <div id="load-more-trigger" data-endpoint="<%= endpoint %>" data-query-params="<%= queryParams %>"></div>
         <% } %>
 
     <% } else { %>
-        <%# Display a more specific message if the page is a filtered list %>
-        <% if (typeof filter !== 'undefined' && filter) { %>
-            <p class="text-center text-muted fs-5 mt-4">Your list is empty.</p>
-        <% } else { %>
-            <p class="text-center">No results found.</p>
-        <% } %>
+        <p class="text-center">No results found.</p>
     <% } %>
 </div>
 

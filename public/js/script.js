@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // --- Logic for Like/Watch Later Buttons (This part is correct from before) ---
+    // --- Logic for Like/Watch Later Buttons ---
     document.body.addEventListener('click', async (event) => {
         const button = event.target.closest('.like-btn, .watch-later-btn');
         if (!button) return;
@@ -16,10 +16,8 @@ document.addEventListener('DOMContentLoaded', () => {
             
             if (response.ok && result.success) {
                 button.classList.toggle('active');
-
                 const urlParams = new URLSearchParams(window.location.search);
                 const currentFilter = urlParams.get('filter');
-
                 if (result.action === 'removed' && currentFilter && listType.startsWith(currentFilter)) {
                     const cardColumn = button.closest('.col');
                     if (cardColumn) {
@@ -36,25 +34,37 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+
+    // --- Logic for Filter Dropdowns ---
+    const filterForm = document.getElementById('filter-form');
+    if (filterForm) {
+        // Initialize TomSelect on the genre dropdown
+        new TomSelect('#genre-select', {
+            plugins: ['remove_button'], // Adds a little 'x' to remove selected genres
+        });
+
+        // Add listeners to auto-submit the form when a selection changes
+        const genreSelect = document.getElementById('genre-select');
+        const sortSelect = document.getElementById('sort-by-select');
+
+        genreSelect.addEventListener('change', () => filterForm.submit());
+        sortSelect.addEventListener('change', () => filterForm.submit());
+    }
+
+
     // --- Logic for Infinite Scroll ---
     const trigger = document.getElementById('load-more-trigger');
     const urlParams = new URLSearchParams(window.location.search);
     const currentFilter = urlParams.get('filter');
 
-    // --- KILL SWITCH ---
-    // If we are on a filter page OR the trigger element doesn't exist,
-    // do not set up the infinite scroll.
     if (currentFilter || !trigger) {
-        console.log('On a filter page or no trigger found. Infinite scroll disabled.');
-        if (trigger) trigger.remove(); // Defensively remove the trigger if it exists.
-        return; // EXIT here.
+        if (trigger) trigger.remove();
+        return; 
     }
-
-    // This code below will now ONLY run on pages without a filter.
-    console.log('Setting up infinite scroll...');
+    
     let currentPage = 1;
     let isLoading = false;
-    let queryParams = '';
+    let queryParams = trigger.dataset.queryParams || ''; 
 
     if (trigger.dataset.endpoint === 'search') {
         const query = urlParams.get('query');

@@ -89,3 +89,58 @@ body {
     height: 210px;
     object-fit: cover;
 }
+
+.ts-control {
+    /* --- SIZING & LAYOUT (Fixes the disappearing bug) --- */
+    min-height: calc(1.5em + 0.75rem + 2px);
+    padding: 0.375rem 0.75rem;
+    display: flex; /* Use flexbox for alignment */
+    align-items: center; /* Vertically center the text and items */
+
+    /* --- APPEARANCE (Copies Bootstrap's .form-select) --- */
+    color: var(--bs-body-color);
+    background-color: var(--bs-tertiary-bg);
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    box-shadow: none;
+
+    /* --- THE BOOTSTRAP DROPDOWN ARROW --- */
+    /* This is the SVG for the arrow, copied directly from Bootstrap's CSS */
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 16px 12px;
+}
+
+/* --- 2. The Placeholder Text --- */
+.ts-control > input::placeholder {
+    color: var(--bs-secondary-color) !important; /* Force override */
+    opacity: 1;
+}
+
+/* --- 3. The Dropdown Panel --- */
+.ts-dropdown {
+    /* --- APPEARANCE (Copies Bootstrap's .dropdown-menu-dark) --- */
+    background-color: #212529; /* The exact dark grey from Bootstrap's dark dropdown */
+    border: 1px solid rgba(255, 255, 255, 0.15); /* Bootstrap's dark border color */
+    border-radius: var(--bs-border-radius); /* Match corner rounding */
+    color: #dee2e6; /* The standard light grey text color for dark components */
+
+    /* --- LAYERING (Ensures it appears on top of other content) --- */
+    z-index: 1050;
+}
+
+/* --- 2. An Individual Option in the Dropdown --- */
+.ts-dropdown .option {
+    padding: 0.375rem 1rem; /* Match Bootstrap's dropdown item padding */
+}
+
+/* --- 3. The Active/Hovered Option --- */
+.ts-dropdown .option.active, .ts-dropdown .option:hover {
+    background-color: #2b3035; /* The standard Bootstrap blue for selection */
+    color: #fff; /* White text on the blue background */
+}
+
+.ts-dropdown {
+    z-index: 1050; /* A high value to ensure it's above everything else */
+}
