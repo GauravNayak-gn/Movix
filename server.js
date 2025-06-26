@@ -108,6 +108,7 @@ app.get('/explore/:mediaType', async (req, res) => {
         TMDB_IMAGE_URL,
         likedIds: userLists.liked,
         watchLaterIds: userLists.watchLater,
+        filter: filter
     });
 });
 
@@ -187,6 +188,69 @@ app.post('/list/toggle', async (req, res) => {
     } catch (error) {
         console.error('Error toggling list item:', error);
         res.status(500).json({ success: false, message: 'Database error.' });
+    }
+});
+
+// Add this new route to server.js
+
+// API ENDPOINT FOR INFINITE SCROLL
+app.get('/api/load-more', async (req, res) => {
+    const { endpoint, page = 1, mediaType, query } = req.query;
+
+    if (!endpoint) {
+        return res.status(400).json({ success: false, message: 'Endpoint is required.' });
+    }
+
+    // Fetch the new page of results from TMDB
+    let data;
+    if (endpoint === 'search') {
+        data = await fetchFromTMDB('/search/multi', { query, page });
+    } else {
+        data = await fetchFromTMDB(`/${endpoint}`, { page });
+    }
+
+    if (!data || !data.results || data.results.length === 0) {
+        return res.json({ success: true, html: '', hasMore: false });
+    }
+
+    // Filter out people from search results
+    const results = endpoint === 'search'
+        ? data.results.filter(item => item.media_type === 'movie' || item.media_type === 'tv')
+        : data.results;
+
+    // Get user list data to render buttons correctly
+    const userLists = await getUserLists();
+
+    // We need to render the movie_card partial for each new item and send it as HTML
+    // EJS's app.render is the way to do this without sending the response early
+    const renderPromises = results.map(item => {
+        return new Promise((resolve, reject) => {
+            // Determine the media type for the card
+            const itemMediaType = item.media_type || (endpoint.includes('movie') ? 'movie' : 'tv');
+            
+            req.app.render('partials/movie_card', {
+                item: item,
+                mediaType: itemMediaType,
+                TMDB_IMAGE_URL,
+                likedIds: userLists.liked,
+                watchLaterIds: userLists.watchLater,
+            }, (err, html) => {
+                if (err) return reject(err);
+                resolve(html);
+            });
+        });
+    });
+
+    try {
+        const htmlSnippets = await Promise.all(renderPromises);
+        res.json({
+            success: true,
+            html: htmlSnippets.join(''),
+            hasMore: data.page < data.total_pages,
+        });
+    } catch (error) {
+        console.error('Error rendering partials:', error);
+        res.status(500).json({ success: false, message: 'Error rendering movie cards.' });
     }
 });
 

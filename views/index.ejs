@@ -30,4 +30,28 @@
     </section>
 </div>
 
+<div class="container mt-5">
+    <section class="mb-5">
+        <h2 class="mb-4">Trending This Week</h2>
+        <!-- 1. Add an ID to this container div -->
+        <div id="movie-grid-container" class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
+            <% trending.forEach(item => { %>
+                <%- include('partials/movie_card', { item: item, mediaType: item.media_type, TMDB_IMAGE_URL, likedIds, watchLaterIds }) %>
+            <% }) %>
+        </div>
+        <!-- 2. Add the trigger element -->
+        <div id="load-more-trigger" data-endpoint="trending/all/week"></div>
+    </section>
+
+    <!-- The "Popular" section will remain static -->
+    <section>
+        <h2 class="mb-4">What's Popular</h2>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
+            <% popular.forEach(item => { %>
+                <%- include('partials/movie_card', { item: item, mediaType: 'movie', TMDB_IMAGE_URL, likedIds, watchLaterIds }) %>
+            <% }) %>
+        </div>
+    </section>
+</div>
+
 <%- include('partials/footer') %>

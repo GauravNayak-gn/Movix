@@ -1,13 +1,30 @@
+<!-- views/explore.ejs -->
 <%- include('partials/header') %>
 
 <div class="container content-body">
     <h2 class="mb-4"><%= title %></h2>
     <% if (results.length > 0) { %>
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
+        <!-- 1. Add an ID to this container div -->
+        <div id="movie-grid-container" class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
             <% results.forEach(item => { %>
                 <%- include('partials/movie_card', { item: item, mediaType: item.media_type || mediaType, TMDB_IMAGE_URL, likedIds, watchLaterIds }) %>
             <% }) %>
         </div>
+        <!-- 2. Add the trigger, but only if it's not a list view -->
+        <% if (!filter) { %>
+            <% 
+                let endpoint = '';
+                let queryParams = '';
+                if (mediaType === 'search') {
+                endpoint = 'search';
+                // This client-side code will fix the query params
+                } else {
+                endpoint = `discover/${mediaType}`;
+                }
+            %>
+            <div id="load-more-trigger" data-endpoint="<%= endpoint %>" data-query-params="<%= queryParams %>"></div>
+        <% } %>
+
     <% } else { %>
         <p class="text-center">No results found.</p>
     <% } %>
