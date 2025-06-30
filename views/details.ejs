@@ -3,6 +3,8 @@
 <div class="details-page">
     <div class="backdrop-image" style="background-image: linear-gradient(to top, #111 10%, transparent 90%), url('<%= TMDB_BACKDROP_URL + details.backdrop_path %>');"></div>
     <div class="container content-body">
+        
+        <%# --- MAIN DETAILS BLOCK (Poster, Title, Overview, etc.) --- %>
         <div class="row">
             <div class="col-md-4 col-lg-3">
                 <img src="<%= TMDB_IMAGE_URL + details.poster_path %>" class="img-fluid rounded" alt="<%= details.title || details.name %>">
@@ -12,12 +14,8 @@
                 <p class="fst-italic text-muted"><%= details.tagline %></p>
                 
                 <div class="d-flex align-items-center mb-3 flex-wrap gap-2">
-                    <% if (details.vote_average > 0) { %>
-                        <span class="badge text-bg-warning p-2">
-                            <i class="bi bi-star-fill"></i> <%= details.vote_average.toFixed(1) %>
-                        </span>
-                    <% } %>
-                     <div class="list-buttons d-flex gap-2">
+                    <% if (details.vote_average > 0) { %><span class="badge text-bg-warning p-2"><i class="bi bi-star-fill"></i> <%= details.vote_average.toFixed(1) %></span><% } %>
+                    <div class="list-buttons d-flex gap-2">
                         <button class="btn btn-outline-light like-btn <%= isLiked ? 'active' : '' %>" data-movie-id="<%= details.id %>" data-media-type="<%= mediaType %>" data-list-type="liked"><i class="bi bi-heart-fill"></i> Liked</button>
                         <button class="btn btn-outline-light watch-later-btn <%= isWatchLater ? 'active' : '' %>" data-movie-id="<%= details.id %>" data-media-type="<%= mediaType %>" data-list-type="watch_later"><i class="bi bi-bookmark-fill"></i> Watch Later</button>
                     </div>
@@ -34,32 +32,52 @@
             </div>
         </div>
 
-        <%# --- REVIEWS SECTION --- %>
+        <%# --- THIS IS THE NEWLY ADDED/MOVED CAST SECTION --- %>
+        <% if (details.credits && details.credits.cast.length > 0) { %>
+            <div class="mt-5">
+                <h3 class="mb-3">Top Billed Cast</h3>
+                <div class="scrolling-wrapper">
+                    <div class="d-flex gap-3">
+                        <%# We show only the top 10 cast members to keep it clean %>
+                        <% details.credits.cast.slice(0, 10).forEach(person => { %>
+                            <div class="cast-card text-center">
+                                <% if (person.profile_path) { %>
+                                    <img src="<%= TMDB_IMAGE_URL + person.profile_path %>" class="rounded" alt="<%= person.name %>">
+                                <% } else { %>
+                                    <div class="no-poster-cast d-flex align-items-center justify-content-center rounded">
+                                        <i class="bi bi-person-fill fs-1"></i>
+                                    </div>
+                                <% } %>
+                                <p class="fw-bold mt-2 mb-0"><%= person.name %></p>
+                                <small class="text-muted"><%= person.character %></small>
+                            </div>
+                        <% }) %>
+                    </div>
+                </div>
+            </div>
+        <% } %>
+
+        <%# --- REVIEWS & RATINGS SECTION --- %>
         <div class="mt-5">
             <h3 class="mb-4">Reviews & Ratings</h3>
             
-            <%# --- REVIEW SUBMISSION FORM --- %>
+            <%# Review Submission Form %>
             <div class="review-form card bg-dark border-secondary mb-5">
                 <div class="card-body">
                     <h5 class="card-title">Leave a Review</h5>
                     <form action="/review/add" method="POST">
                         <input type="hidden" name="movieId" value="<%= details.id %>">
                         <input type="hidden" name="mediaType" value="<%= mediaType %>">
-                        
                         <div class="mb-3">
                             <label for="authorName" class="form-label">Your Name</label>
                             <input type="text" class="form-control" id="authorName" name="authorName" required>
                         </div>
-
                         <div class="mb-3">
                             <label class="form-label">Your Rating</label>
                             <div class="star-rating">
-                                <% for(let i = 10; i >= 1; i--) { %>
-                                    <input type="radio" id="star<%= i %>" name="rating" value="<%= i %>" required/><label for="star<%= i %>" title="<%= i %> stars">★</label>
-                                <% } %>
+                                <% for(let i = 10; i >= 1; i--) { %><input type="radio" id="star<%= i %>" name="rating" value="<%= i %>" required/><label for="star<%= i %>" title="<%= i %> stars">★</label><% } %>
                             </div>
                         </div>
-
                         <div class="mb-3">
                             <label for="reviewText" class="form-label">Review</label>
                             <textarea class="form-control" id="reviewText" name="reviewText" rows="3"></textarea>
@@ -69,7 +87,7 @@
                 </div>
             </div>
 
-            <%# --- DISPLAY EXISTING REVIEWS --- %>
+            <%# Display Existing Reviews %>
             <div class="review-list">
                 <% if (reviews.length > 0) { %>
                     <% reviews.forEach(review => { %>
